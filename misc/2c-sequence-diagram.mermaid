@@ -1,0 +1,22 @@
+sequenceDiagram
+    actor C as Client
+    participant V as Login Component
+    participant P as LoginPresenter
+    participant M as UserService
+    C ->> V: submit()
+    activate V
+    V ->> P: doLogin(alias, password, props.originalUrl)
+    activate P
+    P ->> M: login(alias, password)
+    deactivate P
+    deactivate V
+    activate M
+    M -->> P: Promise<[User, AuthToken]>
+    deactivate M
+    activate V
+    activate P
+    P -->> V: updateUserInfo(user, user, authToken)
+    activate V
+    deactivate P
+    V -->> C: #32;
+    deactivate V

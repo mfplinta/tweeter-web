@@ -1,0 +1,88 @@
+---
+title: Story class diagram
+---
+classDiagram
+    View <|.. PagedItemView~T~
+    Presenter --> View
+PagedItemPresenter~T, U~ --> PagedItemView~T~
+PagedItemPresenter~T, U~ --o ItemScroller~T, U~
+StatusItemPresenter --o StatusService
+StatusService --> User
+StatusService --> AuthToken
+StatusService --> Status
+PostSegment --* Status
+PagedItemPresenter~T, U~ --> AuthToken
+PagedItemPresenter~T, U~ --> User
+StatusItemPresenter --> Status
+StatusItemPresenter <|-- StoryPresenter
+PagedItemPresenter~T, U~ <|-- StatusItemPresenter : Status as T, StatusService as U
+Presenter <|-- PagedItemPresenter~T, U~
+ItemScroller~T, U~ --o PagedItemView~T, U~
+class View {
+<<interface>>
+displayErrorMessage: (message: string) => void
+}
+class PagedItemView~T~ {
+<<interface>>
+addItems: (items: T[]) => void
+}
+class Presenter {
+<<abstract>>
+#view: View
+#doFailureReportingOperation(operation: () => Promise~void~, operationDescription: string): Promise~void~
+}
+class PagedItemPresenter~T, U~ {
+<<abstract>>
+#service:U
++hasMoreItems: boolean
++lastItem: boolean
++loadMoreItems(authToken: AuthToken, user: User): Promise~void~
+#abstract getMoreItems(authToken: AuthToken, user: User): Promise~[T[], boolean]~
+#abstract getItemDescription(): string
+}
+class StatusItemPresenter {
+<<abstract>>
+#createService(): StatusService
+}
+class StoryPresenter {
+#getItemDescription(): string
+#getMoreItems(authToken: AuthToken, user: User): Promise~[Status[], boolean]~
+}
+class StatusService {
++loadMoreStoryItems(authToken: AuthToken, user: User, pageSize: number, lastItem: Status | null): Promise~[Status[], boolean]~
+}
+class AuthToken {
++token: string
++timestamp: number
+-generateToken(): string$
+}
+class User {
++firstName: string
++lastName: string
++alias: string
++imageUrl: string
+}
+class Status {
++post: string
++user: User
++timestamp: number
+-getPostSegments(post: string): PostSegment[]
+}
+class PostSegment {
++text: string
++startPosition: string
++endPosition: string
++type: Type
+}
+
+note for ItemScroller "In App.tsx:\nStatus as T, StatusService as U\nStoryPresenter as PagedItemPresenter#60;T, U#62;"
+class ItemScroller~T, U~ {
+<<component>>
+listener: PagedItemView~T~
+items: useState#40;T[]#41;
+presenter: useState#40;PagedItemPresenter~T, U~#41;
+}
+class FakeData {
+    +fakeStatuses: Status[]
++getPageOfStatuses(): [Status[], boolean]
+}

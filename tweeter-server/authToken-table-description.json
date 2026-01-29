@@ -1,0 +1,20 @@
+{
+  "AttributeDefinitions": [
+    {
+      "AttributeName": "authToken",
+      "AttributeType": "S"
+    }
+  ],
+  "TableName": "authToken",
+  "KeySchema": [
+    {
+      "AttributeName": "authToken",
+      "KeyType": "HASH"
+    }
+  ],
+  "ProvisionedThroughput": {
+    "ReadCapacityUnits": 1,
+    "WriteCapacityUnits": 1
+  },
+  "DeletionProtectionEnabled": false
+}
